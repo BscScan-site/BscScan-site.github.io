@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>BscScan — BNB Chain Block Explorer Guide: How to Use, Read Transactions &amp; More (2026)</title>
+  <meta name="description" content="Complete BscScan guide (2026): how to use BscScan to read BNB Chain transactions, verify smart contracts, track wallets, check token holders, understand gas fees, use the API, spot red flags in contracts, and a deep FAQ for traders and developers.">
+  <meta name="author" content="Crypto Finance Experts">
+  <link rel="canonical" href="https://bscscan-guide.example.com/">
+  <link rel="icon" type="image/png" href="bn.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://bscscan-guide.example.com/">
+  <meta property="og:title" content="BscScan — BNB Chain Block Explorer Complete Guide (2026)">
+  <meta property="og:description" content="Practical BscScan guide: reading transactions, verifying contracts, tracking wallets, token analytics, gas tracker, API usage, and red flag detection.">
+  <meta property="og:image" content="cover.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BscScan — BNB Chain Explorer Guide (2026)">
+  <meta name="twitter:description" content="How to use BscScan to read BNB Chain data, verify contracts, track wallets, and spot red flags in tokens and smart contracts.">
+
+  <style>
+    :root {
+      --y:    #F0B90B;
+      --y2:   #D4A017;
+      --y3:   #B8860B;
+      --ya:   #FFD54F;
+      --ys:   #FFF8E1;
+
+      --ink:   #FFFDE7;
+      --sub:   #FFF9C4;
+      --muted: #94A3B8;
+      --dim:   #64748B;
+
+      --bg:    #08060A;
+      --card:  rgba(255,255,255,.028);
+      --line:  rgba(255,255,255,.07);
+      --ly:    rgba(240,185,11,.13);
+
+      --ok:   #4ADE80;
+      --warn: #FBBF24;
+      --err:  #F87171;
+
+      --r:  12px;
+      --rl: 18px;
+      --gap: 1.2rem;
+      --sh: 0 8px 28px rgba(0,0,0,.58);
+      --shy: 0 4px 22px rgba(240,185,11,.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
+    html { scroll-behavior: smooth }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse 900px 520px at 0%   0%,  rgba(212,160,23,.10), transparent 55%),
+        radial-gradient(ellipse 700px 400px at 100% 8%,  rgba(240,185,11,.06), transparent 50%),
+        radial-gradient(ellipse 600px 360px at 50%  98%, rgba(184,134,11,.07), transparent 55%);
+      color: var(--muted);
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    a { color: var(--ya); text-decoration: none }
+    a:hover { text-decoration: underline }
+    img { max-width: 100%; height: auto; display: block }
+    strong { color: #FFF9C4; font-weight: 600 }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 1.4rem }
+
+    h1,h2,h3,h4 { color: var(--ink); line-height: 1.25 }
+    h1 { font-size: clamp(2rem,5vw,3.1rem); font-weight: 800; letter-spacing: -.4px }
+    h2 { font-size: clamp(1.25rem,2.5vw,1.75rem); font-weight: 700; margin-top: 1.8rem; padding-top: .7rem; border-top: 1px solid var(--line) }
+    h3 { font-size: 1.08rem; font-weight: 700; color: var(--sub) }
+    p,li,td,th { font-size: 1rem; line-height: 1.75 }
+    .lead { font-size: 1.08rem; color: #FFE082 }
+
+    /* HERO */
+    header.hero {
+      padding: clamp(2.5rem,6vw,5rem) 0 clamp(2rem,4vw,3.5rem);
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-card {
+      background: rgba(212,160,23,.05);
+      border: 1px solid var(--ly);
+      border-radius: var(--rl);
+      padding: clamp(1.4rem,3.5vw,2.4rem);
+      box-shadow: var(--sh), var(--shy);
+      position: relative; overflow: hidden;
+    }
+    .hero-card::after {
+      content: '';
+      position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(240,185,11,.55), transparent);
+    }
+
+    .brand-row { display: flex; align-items: center; gap: .9rem; margin-bottom: 1rem }
+    .brand-logo {
+      width: 54px; height: 54px; border-radius: 13px;
+      border: 1px solid rgba(240,185,11,.26);
+      background: rgba(212,160,23,.10);
+      padding: .3rem; object-fit: contain;
+      box-shadow: 0 4px 14px rgba(240,185,11,.18);
+      flex: 0 0 auto;
+    }
+    .brand-label { color: var(--dim); font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .4px }
+    .brand-sub   { color: var(--muted); font-size: .85rem }
+
+    /* CTA */
+    .cta-center { display: flex; justify-content: center; margin-top: 2rem }
+    .cta {
+      display: inline-flex; align-items: center; gap: .7rem;
+      background: linear-gradient(135deg, #FFD54F 0%, #F0B90B 42%, #D4A017 76%, #B8860B 100%);
+      color: #1A1000;
+      padding: 1.2rem 3rem;
+      border-radius: 16px;
+      font-weight: 900; font-size: 1.15rem; letter-spacing: .15px;
+      box-shadow:
+        0 0 0 1px rgba(240,185,11,.24),
+        0 0 28px rgba(240,185,11,.28),
+        0 8px 22px rgba(212,160,23,.24),
+        0 20px 48px rgba(184,134,11,.20);
+      border: none; cursor: pointer; text-decoration: none;
+      transition: transform .18s, box-shadow .18s, filter .18s;
+    }
+    .cta:hover {
+      transform: translateY(-3px) scale(1.025); filter: brightness(1.07);
+      color: #1A1000; text-decoration: none;
+      box-shadow:
+        0 0 0 1px rgba(240,185,11,.40),
+        0 0 40px rgba(240,185,11,.42),
+        0 10px 28px rgba(212,160,23,.34),
+        0 26px 58px rgba(184,134,11,.28);
+    }
+
+    /* NOTE */
+    .note {
+      border-left: 3px solid var(--y);
+      padding: .8rem 1rem;
+      background: rgba(212,160,23,.07);
+      border-radius: 0 9px 9px 0;
+      color: var(--sub); margin-top: 1rem;
+    }
+
+    /* STEPS */
+    section.step-guide {
+      padding: clamp(2rem,5vw,3.5rem) 0;
+      border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    }
+    .steps { display: grid; gap: var(--gap); grid-template-columns: 1fr }
+    .step {
+      background: var(--card); border: 1px solid var(--line);
+      border-top: 2px solid rgba(240,185,11,.28); border-radius: var(--r);
+      padding: 1.25rem; box-shadow: var(--sh); transition: transform .18s, box-shadow .18s;
+    }
+    .step:hover { transform: translateY(-3px); box-shadow: var(--sh), var(--shy) }
+    .step .icon {
+      width: 44px; height: 44px; border-radius: 9px;
+      display: inline-grid; place-items: center;
+      background: rgba(212,160,23,.11); margin-bottom: .65rem;
+      font-weight: 800; font-size: .95rem; color: var(--y);
+      border: 1px solid rgba(240,185,11,.22);
+    }
+
+    /* CARD */
+    main { padding-top: .5rem }
+    main .card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: var(--r); padding: 1.5rem; margin: 1.2rem 0; box-shadow: var(--sh);
+    }
+    main .card > h2:first-child { margin-top: 0; border-top: none; padding-top: 0 }
+
+    /* TOC */
+    .toc { border: 1px solid var(--ly); background: rgba(212,160,23,.05); border-radius: var(--r); padding: 1.1rem 1.3rem }
+    .toc strong { color: var(--ink) }
+    .toc ul { margin: .5rem 0 0; padding-left: 1.1rem }
+    .toc li { margin: .28rem 0; font-size: .96rem }
+    .toc a { font-weight: 600 }
+
+    /* GRID */
+    .grid-2 { display: grid; gap: var(--gap); grid-template-columns: 1fr }
+    .callout-grid { display: grid; gap: var(--gap); grid-template-columns: 1fr; margin-top: .8rem }
+    .mini { background: rgba(255,255,255,.02); border: 1px solid var(--line); border-radius: var(--r); padding: 1rem }
+    .mini h3 { margin-bottom: .35rem }
+    .kpi-badges { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .55rem }
+    .kpi-badges span {
+      border: 1px solid rgba(240,185,11,.20); background: rgba(212,160,23,.08);
+      color: var(--sub); padding: .26rem .54rem;
+      border-radius: 999px; font-size: .87rem; font-weight: 600;
+    }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; border-radius: var(--r); border: 1px solid var(--line) }
+    table { width: 100%; border-collapse: collapse; min-width: 480px }
+    th,td { padding: .8rem .95rem; border-bottom: 1px solid var(--line); text-align: left }
+    th { background: rgba(212,160,23,.07); color: var(--ink); font-weight: 700; font-size: .93rem }
+    tr.hi { background: rgba(212,160,23,.04) }
+    tr:hover td { background: rgba(255,255,255,.018) }
+    tr:last-child td { border-bottom: none }
+    .ok { color: var(--ok) } .warn { color: var(--warn) } .err { color: var(--err) }
+
+    /* CODE SNIPPET */
+    .code-block {
+      background: rgba(0,0,0,.40);
+      border: 1px solid rgba(240,185,11,.14);
+      border-radius: var(--r);
+      padding: .9rem 1rem;
+      font-family: ui-monospace, 'Cascadia Code', monospace;
+      font-size: .88rem;
+      color: #FFF9C4;
+      overflow-x: auto;
+      margin-top: .8rem;
+    }
+
+    /* EEAT */
+    .eeat { background: var(--card); border: 1px solid var(--ly); border-radius: var(--r); padding: 1.5rem; box-shadow: var(--sh) }
+    .eeat > h2:first-child { margin-top: 0; border-top: none; padding-top: 0 }
+
+    /* FAQ */
+    .faq-item { border-bottom: 1px solid var(--line); padding: .9rem 0 }
+    .faq-item:last-child { border-bottom: none }
+    .faq-button { all: unset; display: flex; justify-content: space-between; align-items: flex-start; width: 100%; cursor: pointer; gap: 1rem }
+    .faq-button:focus-visible { outline: 2px solid var(--y); border-radius: 4px }
+    .faq-button h3 { margin: 0; font-weight: 700; font-size: 1rem; line-height: 1.4 }
+    .faq-content { max-height: 0; overflow: hidden; transition: max-height .26s ease }
+    .faq-content.open { padding-top: .65rem }
+    .faq-plus { font-weight: 800; font-size: 1.35rem; color: var(--y); flex: 0 0 auto; line-height: 1; transition: transform .2s }
+    .faq-button[aria-expanded="true"] .faq-plus { transform: rotate(45deg) }
+
+    @media(min-width:860px){
+      .steps { grid-template-columns: repeat(4,1fr) }
+      .grid-2 { grid-template-columns: 1fr 1fr }
+      .callout-grid { grid-template-columns: 1fr 1fr }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero" role="banner">
+  <div class="container">
+    <div class="hero-card">
+      <div class="brand-row">
+        <img class="brand-logo" src="bn.png" alt="BscScan logo">
+        <div>
+          <div class="brand-label">Complete Explorer Guide</div>
+          <div class="brand-sub">BNB Chain · Transactions · Contracts · Wallets · Tokens · Gas Tracker · API</div>
+        </div>
+      </div>
+
+      <h1>BscScan</h1>
+      <p class="lead" style="margin-top:.7rem">
+        The complete guide to <strong>BscScan</strong> — the official block explorer
+        for <strong>BNB Smart Chain (BSC)</strong>, built by the same team as Etherscan.
+        Learn how to <strong>read and verify transactions</strong>, decode
+        <strong>smart contract interactions</strong>, track any wallet address,
+        analyse <strong>token holder distributions</strong>, use the
+        <strong>gas price tracker</strong>, spot <strong>red flags in token contracts</strong>,
+        interact with contracts directly through the UI,
+        and leverage the <strong>BscScan API</strong> for data and development work.
+      </p>
+
+      <div class="cta-center">
+        <a href="#" class="cta" aria-label="Open BscScan">
+          <span>🔍</span> Open BscScan
+        </a>
+      </div>
+
+      <div class="note">
+        <strong>Why BscScan matters:</strong> BscScan is the source of truth for everything
+        on BNB Smart Chain. Every transaction, every contract, every token transfer —
+        all recorded on-chain and readable by anyone. Knowing how to use BscScan effectively
+        is one of the most important skills for any BNB Chain user, trader, or developer.
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- STEPS -->
+<section class="step-guide" aria-labelledby="how-works">
+  <div class="container">
+    <h2 id="how-works" style="margin-top:0;border-top:none;padding-top:0">
+      What You Can Do With BscScan
+    </h2>
+    <div class="steps" role="list">
+      <article class="step" role="listitem">
+        <div class="icon">🔎</div>
+        <h3>Track transactions &amp; wallets</h3>
+        <p>Look up any BNB Chain address to see its full transaction history, token balances, BNB holdings, and smart contract interactions. Verify whether a transfer arrived, check pending status, and trace funds across wallets.</p>
+      </article>
+      <article class="step" role="listitem">
+        <div class="icon">📄</div>
+        <h3>Verify &amp; read smart contracts</h3>
+        <p>Check whether a contract's source code is verified, read public contract functions and stored data, and call write functions directly from the BscScan UI — no code required for basic interactions.</p>
+      </article>
+      <article class="step" role="listitem">
+        <div class="icon">🪙</div>
+        <h3>Analyse tokens &amp; holders</h3>
+        <p>View full BEP-20 token profiles: total supply, holder count, top holder distribution, transfer history, and contract details. Essential for token due diligence before any BNB Chain investment.</p>
+      </article>
+      <article class="step" role="listitem">
+        <div class="icon">⛽</div>
+        <h3>Monitor gas &amp; network stats</h3>
+        <p>Use the Gas Tracker for real-time BNB Chain gas price recommendations, check network TPS and validator status, and monitor pending transaction queues to time your transactions effectively.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN -->
+<main class="container" role="main">
+
+  <!-- TOC -->
+  <section class="card toc" aria-label="Table of Contents">
+    <strong>On this page — BscScan:</strong>
+    <ul>
+      <li><a href="#overview">What is BscScan and how it relates to BNB Smart Chain</a></li>
+      <li><a href="#transactions">Reading transactions: what every field means</a></li>
+      <li><a href="#wallets">Tracking wallet addresses: balances, history, and activity</a></li>
+      <li><a href="#contracts">Smart contract verification: how to check and read contracts</a></li>
+      <li><a href="#tokens">Token analytics: supply, holders, and distribution checks</a></li>
+      <li><a href="#gas">Gas Tracker: how to read gas prices and save on fees</a></li>
+      <li><a href="#red-flags">Red flags: what BscScan reveals about risky tokens and contracts</a></li>
+      <li><a href="#write">Write contract: interacting with contracts directly via BscScan</a></li>
+      <li><a href="#api">BscScan API: using on-chain data for development and research</a></li>
+      <li><a href="#comparison">BscScan vs Etherscan vs SnowTrace: explorer comparison</a></li>
+      <li><a href="#best-practices">Best practices for using BscScan in research and trading</a></li>
+      <li><a href="#troubleshooting">Troubleshooting: pending transactions, failed tx, missing tokens</a></li>
+      <li><a href="#eeat">Authoritative sources &amp; references</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+  </section>
+
+  <!-- OVERVIEW -->
+  <section class="card" id="overview">
+    <h2>What Is BscScan and How It Relates to BNB Smart Chain</h2>
+    <p>
+      <strong>BscScan</strong> is the official block explorer for <strong>BNB Smart Chain (BSC)</strong>
+      — a blockchain developed by Binance that is fully EVM-compatible and runs parallel
+      to the original BNB Beacon Chain. BscScan is built and maintained by the same team
+      behind <strong>Etherscan</strong>, using the same familiar interface adapted for BSC's
+      specific parameters (faster blocks, lower gas costs, different validator model).
+    </p>
+    <p>
+      Every transaction, smart contract deployment, token transfer, and block on BNB Smart Chain
+      is publicly recorded and indexed by BscScan. As a read-only tool, BscScan cannot move funds
+      or change any state — it only displays what the blockchain already contains,
+      making it an entirely safe research tool regardless of what you search for.
+    </p>
+
+    <div class="callout-grid">
+      <div class="mini">
+        <h3>For traders and users</h3>
+        <p style="color:var(--muted)">Verify transaction confirmations, check whether a token contract is verified and safe, inspect top holder distributions for concentration risk, and track the movement of specific wallets before copying their trades.</p>
+        <div class="kpi-badges"><span>TX verification</span><span>Token due diligence</span><span>Wallet tracking</span></div>
+      </div>
+      <div class="mini">
+        <h3>For developers</h3>
+        <p style="color:var(--muted)">Verify and publish contract source code, use the read/write contract UI for testing, access the BscScan API for on-chain data integration, and debug transactions via the internal transaction trace viewer.</p>
+        <div class="kpi-badges"><span>Contract verification</span><span>API access</span><span>Debug tools</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRANSACTIONS -->
+  <section class="card" id="transactions">
+    <h2>Reading BNB Chain Transactions: What Every Field on BscScan Means</h2>
+    <p>
+      Every BscScan transaction page contains a standard set of fields.
+      Understanding each one lets you verify exactly what happened, who initiated it,
+      and whether it succeeded.
+    </p>
+
+    <div class="table-wrap">
+      <table aria-label="Transaction fields explained">
+        <thead>
+          <tr><th>Field</th><th>What it shows</th><th>What to check</th></tr>
+        </thead>
+        <tbody>
+          <tr class="hi">
+            <td>Transaction Hash</td>
+            <td>Unique 66-character identifier for this specific transaction</td>
+            <td>Use this to look up any transaction — share it for support queries</td>
+          </tr>
+          <tr>
+            <td>Status</td>
+            <td>Success, Pending, or Failed</td>
+            <td>Failed ≠ funds lost — gas is consumed but state change is reverted</td>
+          </tr>
+          <tr class="hi">
+            <td>Block</td>
+            <td>Block number where this transaction was included</td>
+            <td>More confirmations since this block = more finalised</td>
+          </tr>
+          <tr>
+            <td>From / To</td>
+            <td>Sender address and recipient address or contract</td>
+            <td>Verify these match the addresses you expected</td>
+          </tr>
+          <tr class="hi">
+            <td>Value</td>
+            <td>Amount of BNB transferred in this transaction</td>
+            <td>Token transfers show $0 BNB — look in the Tokens tab for BEP-20 transfers</td>
+          </tr>
+          <tr>
+            <td>Transaction Fee</td>
+            <td>Gas used × Gas price = total fee paid in BNB</td>
+            <td>Unusually high fees may indicate a gas limit set too high</td>
+          </tr>
+          <tr class="hi">
+            <td>Input Data</td>
+            <td>Encoded function call and parameters sent to the contract</td>
+            <td>Decoded view shows which contract function was called and with what arguments</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <strong>Token transfers are separate from BNB value:</strong> A transaction that transfers
+      USDT or any BEP-20 token will show $0 in the "Value" field — the token transfer is recorded
+      in the transaction's event logs, visible in the "BEP-20 Tokens Transferred" section below
+      the main transaction fields. Always check both sections for a complete picture.
+    </div>
+  </section>
+
+  <!-- WALLETS -->
+  <section class="card" id="wallets">
+    <h2>Tracking Wallet Addresses on BscScan: Balances, History, and Activity Analysis</h2>
+    <p>
+      Any BNB Chain wallet address can be searched on BscScan to reveal its complete
+      on-chain history — every transaction sent or received, every token held,
+      and every contract it has interacted with.
+    </p>
+
+    <div class="callout-grid">
+      <div class="mini">
+        <h3>What you can see on any wallet page</h3>
+        <p style="color:var(--muted)">BNB balance, full list of BEP-20 and BEP-721/1155 token holdings, complete transaction history with timestamps, internal transactions (contract-to-contract calls), and analytics including transaction count and first/last activity date.</p>
+        <div class="kpi-badges"><span>Full TX history</span><span>Token holdings</span><span>Activity dates</span></div>
+      </div>
+      <div class="mini">
+        <h3>Smart money and insider tracking</h3>
+        <p style="color:var(--muted)">Look up known smart money, project team, or VC wallet addresses to monitor their activity. Patterns like large token accumulation before a price move, or wallet-to-wallet transfers before a known event, are observable on-chain before they become public.</p>
+        <div class="kpi-badges"><span>Smart money</span><span>Team wallets</span><span>Pre-event patterns</span></div>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>Privacy note:</strong> BNB Smart Chain addresses are pseudonymous — not anonymous.
+      While no real-world identity is attached by default, transaction patterns, exchange deposit
+      addresses, and on-chain forensics can link addresses to individuals or organisations.
+      All information on BscScan is public blockchain data, not private information.
+    </div>
+  </section>
+
+  <!-- CONTRACTS -->
+  <section class="card" id="contracts">
+    <h2>Smart Contract Verification on BscScan: How to Check and Read Any Contract</h2>
+    <p>
+      One of BscScan's most valuable features is smart contract verification —
+      the process of matching a deployed contract's bytecode to its human-readable source code.
+    </p>
+
+    <div class="table-wrap">
+      <table aria-label="Contract verification states">
+        <thead>
+          <tr><th>Verification status</th><th>What it means</th><th>Trust implication</th></tr>
+        </thead>
+        <tbody>
+          <tr class="hi">
+            <td class="ok">✓ Verified (green checkmark)</td>
+            <td>Source code published and confirmed matching deployed bytecode</td>
+            <td class="ok">Can read code — evaluate what the contract does</td>
+          </tr>
+          <tr>
+            <td class="warn">Unverified (no checkmark)</td>
+            <td>Only compiled bytecode available — no human-readable source</td>
+            <td class="warn">Cannot audit code — higher trust risk; treat with caution</td>
+          </tr>
+          <tr class="hi">
+            <td class="warn">Proxy contract</td>
+            <td>A proxy pattern — the logic contract may be upgradeable</td>
+            <td class="warn">Check the implementation contract; logic may change post-deploy</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin-top:1.2rem">How to read a verified contract</h3>
+    <ol style="padding-left:1.3rem; margin-top:.5rem">
+      <li style="margin-bottom:.4rem">Go to the contract address on BscScan and click the <strong>Contract</strong> tab.</li>
+      <li style="margin-bottom:.4rem">Click <strong>Read Contract</strong> to view all public state variables and view functions — no wallet connection needed.</li>
+      <li style="margin-bottom:.4rem">Key things to check: owner address (who controls the contract), mint functions (can new tokens be created?), transfer restrictions (can transfers be paused?), and fee functions (can fees be changed?).</li>
+      <li>Check for <strong>honeypot-style functions</strong> — functions that allow the owner to block selling, drain liquidity, or modify tax rates to 100%.</li>
+    </ol>
+
+    <div class="note">
+      <strong>Unverified ≠ scam, verified ≠ safe:</strong> An unverified contract is a red flag
+      because you can't read the code, but many legitimate contracts aren't verified.
+      Conversely, a verified contract can still contain malicious logic — verification only
+      proves the code matches the deployment, not that the code is safe.
+      Always read the code or use an automated scanner (TokenSniffer, GoPlus) in addition to BscScan.
+    </div>
+  </section>
+
+  <!-- TOKENS -->
+  <section class="card" id="tokens">
+    <h2>Token Analytics on BscScan: Supply, Holder Distribution, and What to Check</h2>
+    <p>
+      Every BEP-20 token on BNB Chain has a dedicated token page on BscScan
+      aggregating critical data points for due diligence.
+    </p>
+
+    <div class="table-wrap">
+      <table aria-label="Token page analytics">
+        <thead>
+          <tr><th>Metric</th><th>Where to find it</th><th>What to look for</th></tr>
+        </thead>
+        <tbody>
+          <tr class="hi">
+            <td>Total supply</td>
+            <td>Token overview header</td>
+            <td>Compare with what the project claims — unexpectedly large supply is a red flag</td>
+          </tr>
+          <tr>
+            <td>Holder count</td>
+            <td>Token overview header</td>
+            <td>Very few holders (&lt;100) on a "launched" token = likely pre-distribution or scam</td>
+          </tr>
+          <tr class="hi">
+            <td>Top holders list</td>
+            <td>Holders tab</td>
+            <td>Top 10 holders owning 80%+ of supply = extreme concentration risk / rugpull signal</td>
+          </tr>
+          <tr>
+            <td>Transfer history</td>
+            <td>Transfers tab</td>
+            <td>All-buy / no-sell transaction pattern = potential honeypot</td>
+          </tr>
+          <tr class="hi">
+            <td>Contract address</td>
+            <td>Overview / Contract tab</td>
+            <td>Always verify the contract address against the project's official announcement</td>
+          </tr>
+          <tr>
+            <td>LP token holder</td>
+            <td>Check the DEX LP token holders</td>
+            <td>If one wallet holds 90%+ of LP tokens, they can rug instantly</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- GAS -->
+  <section class="card" id="gas">
+    <h2>BscScan Gas Tracker: How to Read Gas Prices and Save on BNB Chain Fees</h2>
+    <p>
+      BNB Smart Chain uses gas measured in Gwei — the unit of BNB used to pay
+      for computational work. BscScan's Gas Tracker shows real-time recommended
+      gas prices across three priority tiers.
+    </p>
+
+    <div class="callout-grid">
+      <div class="mini">
+        <h3>Reading the Gas Tracker</h3>
+        <p style="color:var(--muted)">The tracker shows Low / Standard / Fast gas prices in Gwei. Low confirms slower (often still fast on BSC due to 3-second blocks). Standard is suitable for most transactions. Fast ensures priority inclusion when the network is congested.</p>
+        <div class="kpi-badges"><span>Real-time Gwei</span><span>3 priority tiers</span><span>Block data</span></div>
+      </div>
+      <div class="mini">
+        <h3>BSC gas vs Ethereum gas</h3>
+        <p style="color:var(--muted)">BSC gas fees are dramatically lower than Ethereum mainnet — typically 1–5 Gwei vs Ethereum's 10–100+ Gwei during peak periods. BSC's 3-second block time also means Low gas settings still confirm quickly, unlike Ethereum where low-priority transactions can wait hours.</p>
+        <div class="kpi-badges"><span>1–5 Gwei typical</span><span>3-second blocks</span><span>Low fees</span></div>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>Gas limit vs gas price:</strong> Gas price (Gwei) is what you pay per unit of computation.
+      Gas limit is the maximum units of computation you're willing to pay for.
+      A failed transaction consumes gas up to the point of failure — you can't recover it.
+      Always set a reasonable gas limit (not too low) to avoid failed transactions on complex contract calls.
+    </div>
+  </section>
+
+  <!-- RED FLAGS -->
+  <section class="card" id="red-flags">
+    <h2>Red Flags: What BscScan Reveals About Risky Tokens and Scam Contracts</h2>
+    <p>
+      BscScan data is the most reliable tool for pre-trade due diligence on BNB Chain tokens.
+      The following patterns are strong warning signals identifiable directly from BscScan.
+    </p>
+
+    <div class="table-wrap">
+      <table aria-label="Red flag patterns on BscScan">
+        <thead>
+          <tr><th>Red flag</th><th>Where to spot it on BscScan</th><th>Risk it signals</th></tr>
+        </thead>
+        <tbody>
+          <tr class="hi">
+            <td>Unverified contract code</td>
+            <td>Contract tab — no green checkmark</td>
+            <td class="err">Cannot audit code — could contain any malicious logic</td>
+          </tr>
+          <tr>
+            <td>Top 10 holders &gt; 80% supply</td>
+            <td>Token → Holders tab</td>
+            <td class="err">Extreme concentration — coordinated dump risk</td>
+          </tr>
+          <tr class="hi">
+            <td>LP held by one address (not locked)</td>
+            <td>LP token → Holders tab</td>
+            <td class="err">Rugpull risk — LP can be removed instantly</td>
+          </tr>
+          <tr>
+            <td>Zero sells in transfer history</td>
+            <td>Token → Transfers tab</td>
+            <td class="err">Honeypot — contract blocks sell function</td>
+          </tr>
+          <tr class="hi">
+            <td>Owner functions: setFee, pause, blacklist</td>
+            <td>Contract → Read/Code tab</td>
+            <td class="warn">Owner can raise fees, pause trading, or block specific wallets</td>
+          </tr>
+          <tr>
+            <td>Token launched &lt; 48h ago</td>
+            <td>Token first transfer timestamp</td>
+            <td class="warn">Insufficient track record — very high-risk window</td>
+          </tr>
+          <tr class="hi">
+            <td>Deployer wallet = large holder</td>
+            <td>Contract creation tx → deployer holds large % of supply</td>
+            <td class="warn">Team can sell into retail demand at any time</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <strong>No single red flag is conclusive</strong> — but multiple red flags together
+      dramatically increase risk. Always cross-reference BscScan with a dedicated
+      token scanner (TokenSniffer, GoPlus Security) before trading any unfamiliar BEP-20 token.
+    </div>
+  </section>
+
+  <!-- WRITE CONTRACT -->
+  <section class="card" id="write">
+    <h2>Write Contract: Interacting With BNB Chain Contracts Directly via BscScan</h2>
+    <p>
+      BscScan's <strong>Write Contract</strong> feature allows you to call contract functions
+      that change blockchain state — directly from the BscScan UI without needing
+      a custom front-end or code. This is useful for claiming rewards, approving tokens,
+      or interacting with a protocol whose front-end is unavailable.
+    </p>
+    <ol style="padding-left:1.3rem; margin-top:.5rem">
+      <li style="margin-bottom:.5rem"><strong>Navigate to the contract address</strong> on BscScan and click the Contract tab.</li>
+      <li style="margin-bottom:.5rem"><strong>Click "Write Contract"</strong> (only available for verified contracts).</li>
+      <li style="margin-bottom:.5rem"><strong>Connect your wallet</strong> using the "Connect to Web3" button — MetaMask or any WalletConnect wallet.</li>
+      <li style="margin-bottom:.5rem"><strong>Find the function</strong> you want to call from the expandable list of write functions.</li>
+      <li style="margin-bottom:.5rem"><strong>Enter parameters</strong> if required and click "Write" to initiate the transaction in your wallet.</li>
+      <li><strong>Confirm in your wallet</strong> — review the transaction carefully before signing. You are interacting with the contract directly with no front-end safety layer.</li>
+    </ol>
+
+    <div class="note">
+      <strong>Extra caution required for Write Contract:</strong> When using BscScan's Write Contract,
+      you're interacting with raw contract functions — there's no UI safety check or confirmation
+      dialogue beyond what your wallet shows. Understand exactly what function you're calling
+      before signing. Mistakes in direct contract interactions can be irreversible.
+    </div>
+  </section>
+
+  <!-- API -->
+  <section class="card" id="api">
+    <h2>BscScan API: Using On-Chain BNB Data for Development and Research</h2>
+    <p>
+      BscScan provides a free API (with rate limits) and paid tiers for higher-volume access —
+      allowing developers and researchers to query BNB Chain data programmatically
+      without running their own node.
+    </p>
+
+    <div class="callout-grid">
+      <div class="mini">
+        <h3>What the API provides</h3>
+        <p style="color:var(--muted)">Account balances, transaction lists, BEP-20 token transfers, contract ABI retrieval, contract source code, gas oracle data, block rewards, and token supply info — all queryable via simple REST API calls with your BscScan API key.</p>
+        <div class="kpi-badges"><span>REST API</span><span>Free tier available</span><span>JSON responses</span></div>
+      </div>
+      <div class="mini">
+        <h3>Common API use cases</h3>
+        <p style="color:var(--muted)">Portfolio trackers, DeFi analytics dashboards, tax calculation tools, smart money monitoring bots, token launch scanners, and on-chain data feeds for trading algorithms all commonly use the BscScan API as a primary data source.</p>
+        <div class="kpi-badges"><span>Portfolio tracking</span><span>Analytics</span><span>Trading bots</span></div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:1.2rem">Example API call — get BNB balance</h3>
+    <div class="code-block" role="img" aria-label="Example BscScan API request">
+      GET https://api.bscscan.com/api
+        ?module=account
+        &action=balance
+        &address=0xYOUR_ADDRESS_HERE
+        &tag=latest
+        &apikey=YOUR_API_KEY
+    </div>
+
+    <div class="note" style="margin-top:1rem">
+      <strong>Free tier limits:</strong> The free BscScan API plan allows up to 5 requests/second
+      and 100,000 calls/day — sufficient for most research and personal projects.
+      Higher throughput requires a paid Pro plan. Register for an API key at BscScan's
+      official developer portal before building any application that queries the API.
+    </div>
+  </section>
+
+  <!-- COMPARISON -->
+  <section class="card" id="comparison">
+    <h2>BscScan vs Etherscan vs SnowTrace vs Polygonscan: Block Explorer Comparison</h2>
+
+    <div class="table-wrap">
+      <table aria-label="Block explorer comparison">
+        <thead>
+          <tr><th>Explorer</th><th>Chain</th><th>Builder</th><th>Unique features</th></tr>
+        </thead>
+        <tbody>
+          <tr class="hi">
+            <td><strong>BscScan</strong></td>
+            <td>BNB Smart Chain</td>
+            <td>Etherscan team</td>
+            <td>BNB-specific gas tracker, validator info, BSC bridge tracker</td>
+          </tr>
+          <tr>
+            <td>Etherscan</td>
+            <td>Ethereum mainnet</td>
+            <td>Etherscan team</td>
+            <td>MEV explorer, ENS resolution, deepest L1 data</td>
+          </tr>
+          <tr class="hi">
+            <td>SnowTrace</td>
+            <td>Avalanche C-Chain</td>
+            <td>Etherscan team</td>
+            <td>Avalanche subnet data, AVAX-specific metrics</td>
+          </tr>
+          <tr>
+            <td>Polygonscan</td>
+            <td>Polygon PoS</td>
+            <td>Etherscan team</td>
+            <td>Polygon checkpoint data, MATIC staking</td>
+          </tr>
+          <tr class="hi">
+            <td>Arbiscan</td>
+            <td>Arbitrum One</td>
+            <td>Etherscan team</td>
+            <td>L2 batch data, Arbitrum One vs Nova distinction</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note" style="margin-top:1rem">
+      <strong>Etherscan family:</strong> BscScan, SnowTrace, Polygonscan, Arbiscan, Optimistic Etherscan,
+      and others are all built by the same Etherscan team — sharing the same UI conventions,
+      API structure, and verification system. If you know how to use one,
+      you know how to use all of them. The primary difference is the chain each one covers.
+    </div>
+  </section>
+
+  <!-- BEST PRACTICES -->
+  <section class="card" id="best-practices">
+    <h2>Best Practices for Using BscScan in Research and Trading</h2>
+    <ul style="padding-left:1.2rem">
+      <li style="margin-bottom:.5rem"><strong>Always search by contract address, not token name</strong> — multiple tokens can share the same name or ticker. The contract address is the only unambiguous identifier for a specific BEP-20 token.</li>
+      <li style="margin-bottom:.5rem"><strong>Check contract verification before buying any token</strong> — an unverified contract should be treated as higher risk until you can independently confirm its safety through other means.</li>
+      <li style="margin-bottom:.5rem"><strong>Inspect the top holders list for concentration</strong> — if a handful of wallets hold the majority of supply with short transaction history, that's a strong signal of coordinated distribution risk.</li>
+      <li style="margin-bottom:.5rem"><strong>Verify LP lock status independently</strong> — BscScan shows who holds LP tokens but doesn't automatically flag time-locks. Use Unicrypt or Team.Finance to verify whether the LP is locked and for how long.</li>
+      <li style="margin-bottom:.5rem"><strong>Cross-check deployer wallet activity</strong> — look up the contract deployer's wallet to see if they've deployed other tokens, what their track record is, and whether they hold a significant share of supply.</li>
+      <li style="margin-bottom:.5rem"><strong>Use "Internal Transactions" for DeFi debugging</strong> — complex DeFi transactions involve multiple contract-to-contract calls. The Internal Transactions tab shows the full call tree, essential for understanding what a multi-step transaction actually did.</li>
+      <li><strong>Bookmark BscScan directly</strong> — never navigate to BscScan via a link from a DM or ad. While BscScan itself is read-only and safe, phishing sites with similar-looking URLs may trick you into connecting your wallet to a malicious site.</li>
+    </ul>
+  </section>
+
+  <!-- TROUBLESHOOTING -->
+  <section class="card" id="troubleshooting">
+    <h2>Troubleshooting with BscScan: Pending Transactions, Failed TX, and Missing Tokens</h2>
+
+    <h3>"My transaction shows as Pending on BscScan"</h3>
+    <ul style="padding-left:1.2rem">
+      <li>A pending transaction has been broadcast to the network but not yet included in a block. This typically resolves within seconds on BSC. If pending for more than 5 minutes, your gas price may be below the current minimum — try speeding up or cancelling via your wallet's transaction management.</li>
+      <li>BSC has a relatively fast block time (~3 seconds) — transactions rarely stay pending more than a minute under normal network conditions. Extended pending times usually indicate a gas price issue.</li>
+    </ul>
+
+    <h3>"My transaction shows as Failed"</h3>
+    <ul style="padding-left:1.2rem">
+      <li>A failed transaction still consumed gas up to the point of failure — the fee is not refunded. The most common causes: insufficient slippage on a DEX swap, out-of-gas (gas limit set too low), or a contract condition that wasn't met (e.g. token transfer restrictions).</li>
+      <li>Click the failed transaction on BscScan and look at the "Revert Reason" field if available — it often contains a human-readable explanation of why the transaction failed.</li>
+    </ul>
+
+    <h3>"I sent tokens but they don't appear in my wallet"</h3>
+    <ul style="padding-left:1.2rem">
+      <li>Search your wallet address on BscScan and check the "BEP-20 Token Txns" tab — confirm the tokens arrived on-chain before troubleshooting the wallet display.</li>
+      <li>If BscScan shows the tokens arrived, the issue is your wallet not displaying them. Add the token contract address manually to your wallet (MetaMask: "Import tokens" → paste contract address).</li>
+      <li>Ensure you're viewing the correct network in your wallet — tokens on BNB Smart Chain won't appear if your wallet is set to Ethereum mainnet.</li>
+    </ul>
+
+    <div class="note">
+      <strong>BscScan is always ground truth:</strong> If BscScan shows a transaction succeeded
+      and tokens arrived at your address, the blockchain state is correct regardless
+      of what your wallet's UI displays. Wallet display issues are always secondary
+      to on-chain verification via BscScan.
+    </div>
+  </section>
+
+  <!-- EEAT -->
+  <section class="eeat" id="eeat" aria-labelledby="eeat-title">
+    <h2 id="eeat-title">BscScan: Authoritative References &amp; External Sources</h2>
+
+    <h3>BscScan — Official Sources</h3>
+    <ul style="padding-left:1.2rem">
+      <li><a href="https://bscscan.com/" target="_blank" rel="noopener nofollow">BscScan — Official Block Explorer</a></li>
+      <li><a href="https://docs.bscscan.com/" target="_blank" rel="noopener nofollow">BscScan — API Documentation</a></li>
+      <li><a href="https://bscscan.com/gastracker" target="_blank" rel="noopener nofollow">BscScan — Gas Tracker</a></li>
+    </ul>
+
+    <h3>BNB Chain Context</h3>
+    <ul style="padding-left:1.2rem">
+      <li><a href="https://www.bnbchain.org/" target="_blank" rel="noopener nofollow">BNB Chain — Official Website</a></li>
+      <li><a href="https://docs.bnbchain.org/" target="_blank" rel="noopener nofollow">BNB Chain — Official Documentation</a></li>
+    </ul>
+
+    <h3>Token Safety Tools</h3>
+    <ul style="padding-left:1.2rem">
+      <li><a href="https://tokensniffer.com/" target="_blank" rel="noopener nofollow">Token Sniffer — Automated Token Scam Detector</a></li>
+      <li><a href="https://gopluslabs.io/" target="_blank" rel="noopener nofollow">GoPlus Security — Token Security Scanner</a></li>
+      <li><a href="https://revoke.cash/" target="_blank" rel="noopener nofollow">Revoke.cash — Token Approval Manager</a></li>
+    </ul>
+
+    <h3>On-Chain Research</h3>
+    <ul style="padding-left:1.2rem">
+      <li><a href="https://defillama.com/chain/BSC" target="_blank" rel="noopener nofollow">DeFiLlama — BNB Chain TVL Data</a></li>
+      <li><a href="https://dune.com/browse/dashboards" target="_blank" rel="noopener nofollow">Dune Analytics — BNB Chain Dashboards</a></li>
+    </ul>
+
+    <div class="note" style="margin-top:1.2rem">
+      <strong>About:</strong> Prepared by Crypto Finance Experts as a practical, SEO-oriented knowledge base for
+      <em>BscScan</em>: transaction reading, wallet tracking, contract verification, token analytics, gas tracker, red flag detection, Write Contract, and API usage.
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="card" id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title" style="margin-top:0;border-top:none;padding-top:0">BscScan: Frequently Asked Questions</h2>
+
+    <div class="faq-item">
+      <button class="faq-button" aria-expanded="false" aria-controls="f1" id="b1">
+        <h3>What is BscScan and what is it used for?</h3><span class="faq-plus">+</span>
+      </button>
+      <div id="f1" class="faq-content" role="region" aria-labelledby="b1">
+        <p>BscScan is the official block explorer for BNB Smart Chain — a read-only tool that displays all publicly recorded on-chain activity. It's used to verify transactions, check wallet balances and history, read smart contract code and data, analyse token holder distributions, monitor gas prices, and interact with contracts directly. Built by the Etherscan team, it shares the same interface conventions as Ethereum's primary explorer.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-button" aria-expanded="false" aria-controls="f2" id="b2">
+        <h3>Is it safe to search a wallet or contract on BscScan?</h3><span class="faq-plus">+</span>
+      </button>
+      <div id="f2" class="faq-content" role="region" aria-labelledby="b2">
+        <p>Yes — BscScan is entirely read-only for basic browsing. Searching a wallet address, transaction hash, or contract address only reads publicly available blockchain data. No wallet connection is required for viewing data. The only risk arises if you use the "Write Contract" feature to interact with contracts — that requires connecting your wallet and signing transactions, which carries standard smart-contract interaction risk.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-button" aria-expanded="false" aria-controls="f3" id="b3">
+        <h3>How do I check if a BEP-20 token is a scam on BscScan?</h3><span class="faq-plus">+</span>
+      </button>
+      <div id="f3" class="faq-content" role="region" aria-labelledby="b3">
+        <p>Key checks on BscScan: (1) verify the contract code is published — no green checkmark is a red flag; (2) check the Holders tab for extreme supply concentration (top 10 holding 80%+); (3) look at the Transfers tab for all-buy/no-sell patterns indicating a honeypot; (4) find the LP token and check its holders — if one wallet holds 90%+ without a lock, rugpull risk is high; (5) read the contract code for dangerous owner functions (setFee to 100%, blacklist, pause). Complement BscScan with TokenSniffer and GoPlus Security for automated analysis.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-button" aria-expanded="false" aria-controls="f4" id="b4">
+        <h3>Why does my transaction show as Failed on BscScan?</h3><span class="faq-plus">+</span>
+      </button>
+      <div id="f4" class="faq-content" role="region" aria-labelledby="b4">
+        <p>Failed transactions on BSC are usually caused by: insufficient slippage tolerance on a DEX swap (price moved between quote and execution), gas limit set too low for the contract operation, or a contract condition that wasn't met at execution time (e.g. a transfer restriction, a deadline expiry, or an insufficient balance check). The gas fee is consumed regardless. Check the Revert Reason field on the failed transaction for a specific error message.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-button" aria-expanded="false" aria-controls="f5" id="b5">
+        <h3>What does "contract not verified" mean on BscScan?</h3><span class="faq-plus">+</span>
+      </button>
+      <div id="f5" class="faq-content" role="region" aria-labelledby="b5">
+        <p>An unverified contract means the contract's source code has not been published and matched against the deployed bytecode on BscScan. You can only see the compiled bytecode — not human-readable Solidity code. This makes it impossible to audit what the contract does. Unverified contracts carry higher trust risk because you cannot independently verify their logic. Many legitimate projects don't verify their contracts, but for DeFi and tokens involving your funds, always treat unverified contracts with extra caution.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-button" aria-expanded="false" aria-controls="f6" id="b6">
+        <h3>How do I find what tokens are in a wallet using BscScan?</h3><span class="faq-plus">+</span>
+      </button>
+      <div id="f6" class="faq-content" role="region" aria-labelledby="b6">
+        <p>Search the wallet address on BscScan. The main page shows the BNB balance. To see BEP-20 token holdings, look at the "Token" dropdown in the top-right area of the address page — it lists all tokens held with their current values. For a complete transaction breakdown, the "BEP-20 Token Txns" tab shows every token transfer involving that wallet. For NFTs, the "BEP-721 Token Txns" tab covers non-fungible token movements.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-button" aria-expanded="false" aria-controls="f7" id="b7">
+        <h3>Can I use BscScan to track a whale or smart money wallet?</h3><span class="faq-plus">+</span>
+      </button>
+      <div id="f7" class="faq-content" role="region" aria-labelledby="b7">
+        <p>Yes — any BNB Smart Chain wallet address is publicly visible on BscScan. You can monitor any wallet's transaction history, token accumulation or disposal patterns, new contract interactions, and timing of trades. BscScan's basic interface allows manual monitoring. For automated alerts and more sophisticated tracking, dedicated on-chain analytics tools (Nansen, Arkham) build on BscScan-equivalent data sources with notification features.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-button" aria-expanded="false" aria-controls="f8" id="b8">
+        <h3>How is BscScan different from Etherscan?</h3><span class="faq-plus">+</span>
+      </button>
+      <div id="f8" class="faq-content" role="region" aria-labelledby="b8">
+        <p>BscScan and Etherscan are built by the same team and use the same interface — the primary difference is the blockchain each covers. BscScan covers BNB Smart Chain (faster blocks, lower gas, different validator model); Etherscan covers Ethereum mainnet (slower, higher security, more decentralised). BscScan-specific features include BSC's 21-validator proof-of-staked-authority data and BSC bridge tracking. If you can navigate one, you can navigate the other with minimal adjustment.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-button" aria-expanded="false" aria-controls="f9" id="b9">
+        <h3>How do I use the BscScan API and is it free?</h3><span class="faq-plus">+</span>
+      </button>
+      <div id="f9" class="faq-content" role="region" aria-labelledby="b9">
+        <p>Register for a free API key at BscScan's developer portal. The free tier allows 5 requests/second and 100,000 API calls per day — sufficient for most personal projects and research. The API follows the same structure as Etherscan's API (same module/action parameter pattern), so code written for Etherscan often works for BscScan with just the base URL changed. Paid Pro plans offer higher rate limits for production applications requiring higher throughput.</p>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer class="container" role="contentinfo" style="padding:2.5rem 0; border-top:1px solid var(--line); margin-top:2rem">
+  <p style="color:var(--dim); font-size:.93rem">© 2026 BscScan Guide. Educational content with a security-first research focus. Not financial advice.</p>
+</footer>
+
+<script>
+  document.querySelectorAll('.faq-button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const isOpen = btn.getAttribute('aria-expanded') === 'true';
+      document.querySelectorAll('.faq-button').forEach(b => {
+        b.setAttribute('aria-expanded', 'false');
+        const c = document.getElementById(b.getAttribute('aria-controls'));
+        c.classList.remove('open'); c.style.maxHeight = '0';
+      });
+      if (!isOpen) {
+        btn.setAttribute('aria-expanded', 'true');
+        const content = document.getElementById(btn.getAttribute('aria-controls'));
+        content.classList.add('open');
+        content.style.maxHeight = content.scrollHeight + 'px';
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
